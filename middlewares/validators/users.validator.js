@@ -1,5 +1,7 @@
 const UsersModel = require("../../models/users.model");
 
+const ApiError = require("../../utils/apiError");
+
 const {
   mongoIdRule,
   nameRule,
