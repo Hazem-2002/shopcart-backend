@@ -53,9 +53,9 @@ const updateMeValidator = [
   emailRule("email", "User email")
     .bail()
     .custom(async (email, { req }) => {
-      const existingUser = req.params.userId
+      const existingUser = req.user._id
         ? await UsersModel.findOne({
-            _id: { $ne: req.params.userId },
+            _id: { $ne: req.user._id },
             email,
           })
         : await UsersModel.findOne({ email });
