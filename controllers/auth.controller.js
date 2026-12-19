@@ -129,7 +129,7 @@ const transferRole = asyncWrapper(async (req, res, next) => {
 });
 
 const sendPasswordResetOTP = asyncWrapper(async (req, res, next) => {
-  const email = req.body.email || req.cookies.email;
+  const email = req?.body?.email || req?.cookies?.email;
 
   if (!email) {
     return next(new ApiError(400, "No email found."));
@@ -217,7 +217,7 @@ const changeUserPassword = asyncWrapper(async (req, res, next) => {
 });
 
 const resendVerificationEmail = asyncWrapper(async (req, res, next) => {
-  const email = req.cookies.email || req.body.email;
+  const email = req?.body?.email || req?.cookies?.email;
 
   if (!email) {
     return next(new ApiError(400, "No email found."));
@@ -242,7 +242,7 @@ const resendVerificationEmail = asyncWrapper(async (req, res, next) => {
 const verifyEmail = asyncWrapper(async (req, res, next) => {
   const { otp } = req.body;
 
-  const email = req.cookies.email || req.body.email;
+  const email = req?.body?.email || req?.cookies?.email;
 
   if (!email) {
     return next(new ApiError(400, "No email found."));
