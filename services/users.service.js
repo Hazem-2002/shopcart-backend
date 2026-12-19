@@ -70,6 +70,10 @@ const updateUserService = async ({ userId, updatedData, file }) => {
     await uploadUserImageService(user, file);
   }
 
+  if (updatedData.email && user.email !== updatedData.email) {
+    user.isEmailVerified = false;
+  }
+
   // Prevent updating role and password through this endpoint
   delete updatedData.role;
   delete updatedData.password;
