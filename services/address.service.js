@@ -56,17 +56,17 @@ const addNewAddressService = async (addressData) => {
 
     await session.withTransaction(async () => {
       // Check for duplicate title for the same user
-      const duplicateTitle = await AddressModel.exists({
-        title: addressData.title,
-        user: userId,
-      }).session(session);
+      // const duplicateTitle = await AddressModel.exists({
+      //   title: addressData.title,
+      //   user: userId,
+      // }).session(session);
 
-      if (duplicateTitle) {
-        throw new ApiError(
-          400,
-          "An address with this title already exists for this user.",
-        );
-      }
+      // if (duplicateTitle) {
+      //   throw new ApiError(
+      //     400,
+      //     "An address with this title already exists for this user.",
+      //   );
+      // }
 
       // Check if user already has a default address
       const existingDefault = await AddressModel.exists({
@@ -126,19 +126,19 @@ const updateAddressService = async (addressId, addressData) => {
       const hasIsDefault = Object.hasOwn(addressData, "isDefault");
 
       // Check for duplicate title for the same user
-      if (
-        addressData.title &&
-        (await AddressModel.exists({
-          title: addressData.title,
-          _id: { $ne: addressId },
-          user: userId,
-        }).session(session))
-      ) {
-        throw new ApiError(
-          400,
-          "An address with this title already exists for this user.",
-        );
-      }
+      // if (
+      //   addressData.title &&
+      //   (await AddressModel.exists({
+      //     title: addressData.title,
+      //     _id: { $ne: addressId },
+      //     user: userId,
+      //   }).session(session))
+      // ) {
+      //   throw new ApiError(
+      //     400,
+      //     "An address with this title already exists for this user.",
+      //   );
+      // }
 
       // Update address data
       const { isDefault: requestedIsDefault, ...otherData } = addressData;
