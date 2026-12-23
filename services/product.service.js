@@ -8,6 +8,28 @@ const {
   deleteFromCloudinary,
 } = require("./cloudinary.service");
 
+// Helper function to convert string IDs to ObjectId for filtering
+const convertObjectIdFilter = (filters, field) => {
+  if (!filters[field]) return;
+
+  if (typeof filters[field] === "string") {
+    filters[field] = new mongoose.Types.ObjectId(filters[field]);
+    return;
+  }
+
+  for (const operator of ["$in", "$nin"]) {
+    const value = filters[field][operator];
+
+    if (!value) continue;
+
+    const ids = Array.isArray(value) ? value : [value];
+
+    filters[field][operator] = ids.map(
+      (id) => new mongoose.Types.ObjectId(String(id).trim()),
+    );
+  }
+};
+
 const createProductService = async (productData, files) => {
   const existingProduct = await ProductModel.findOne({
     name: productData.name,
@@ -93,33 +115,15 @@ const getProductByIdService = async (id) => {
 const getProductPriceRangeService = async (query) => {
   const apiFeatures = new ApiFeatures(ProductModel.find(), query);
 
-  // Apply filters
   apiFeatures.filter();
 
-  // Convert IDs to ObjectIds for MongoDB Aggregation
   const filters = { ...apiFeatures.filters };
 
-  if (filters.subcategories) {
-    if (typeof filters.subcategories === "string") {
-      filters.subcategories = new mongoose.Types.ObjectId(
-        filters.subcategories,
-      );
-    } else {
-      for (const operator of ["$in", "$nin"]) {
-        if (filters.subcategories[operator]) {
-          filters.subcategories[operator] = filters.subcategories[operator]
-            .flatMap((id) => id.split(","))
-            .map((id) => new mongoose.Types.ObjectId(id.trim()));
-        }
-      }
-    }
-  }
+  convertObjectIdFilter(filters, "subcategories");
+  convertObjectIdFilter(filters, "brand");
 
-  // Get price range
   const priceRange = await ProductModel.aggregate([
-    {
-      $match: filters,
-    },
+    { $match: filters },
     {
       $group: {
         _id: null,
@@ -136,12 +140,7 @@ const getProductPriceRangeService = async (query) => {
     },
   ]);
 
-  return (
-    priceRange[0] || {
-      minPrice: 0,
-      maxPrice: 0,
-    }
-  );
+  return priceRange[0] || { minPrice: 0, maxPrice: 0 };
 };
 
 const getRelatedProductsService = async (productId, limit = 9) => {

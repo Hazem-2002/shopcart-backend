@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const connectDB = require("./config/db_config");
 
+const qs = require("qs");
 const cors = require("cors");
 const compression = require("compression");
 const cookieParser = require("cookie-parser");
@@ -20,7 +21,11 @@ const PORT = process.env.PORT || 5000;
 connectDB();
 
 // Set query parser to 'extended' to support nested objects in query parameters
-app.set("query parser", "extended");
+app.set("query parser", (str) =>
+  qs.parse(str, {
+    arrayLimit: 500,
+  }),
+);
 
 // Middlewares
 app.use(
