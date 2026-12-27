@@ -13,6 +13,7 @@ const couponRouter = require("./coupon.router");
 const cartRouter = require("./cart.router");
 const orderRouter = require("./order.router");
 const paymentRouter = require("./payment.router");
+const dashboardRouter = require("./dashboard.routes");
 
 const mountRouters = (app) => {
   app.use("/api/v1/auth", authRouter);
@@ -28,6 +29,7 @@ const mountRouters = (app) => {
   app.use("/api/v1/carts", cartRouter);
   app.use("/api/v1/orders", orderRouter);
   app.use("/api/v1/payments", paymentRouter);
+  app.use("/api/v1/dashboard", dashboardRouter);
 
   app.all("/*splat", (req, res, next) => {
     return next(
