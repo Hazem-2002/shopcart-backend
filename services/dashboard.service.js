@@ -367,7 +367,35 @@ const getRevenueOverTimeService = async (startDate, endDate, period) => {
     },
   ]);
 
-  return revenue;
+  // Map existing revenue data
+  const revenueMap = new Map(revenue.map((item) => [item.date, item]));
+
+  // Fill missing dates using UTC
+  const result = [];
+  const currentDate = new Date(startDate);
+
+  while (currentDate < endDate) {
+    const date =
+      unit === "d"
+        ? currentDate.toISOString().slice(0, 10)
+        : currentDate.toISOString().slice(0, 7);
+
+    result.push(
+      revenueMap.get(date) || {
+        date,
+        revenue: 0,
+        orders: 0,
+      },
+    );
+
+    if (unit === "d") {
+      currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+    } else {
+      currentDate.setUTCMonth(currentDate.getUTCMonth() + 1);
+    }
+  }
+
+  return result;
 };
 
 const getSalesPerformanceService = async (startDate, endDate) => {
