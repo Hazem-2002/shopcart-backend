@@ -38,7 +38,7 @@ app.use(
   }),
 );
 app.use(compression());
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 
 // Prevent HTTP Parameter Pollution attacks
